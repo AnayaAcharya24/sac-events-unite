@@ -105,8 +105,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <style
+          dangerouslySetInnerHTML={{
+            __html:
+              'html.hero-pending body::before{content:"";position:fixed;inset:0;background:#0a0908;z-index:2147483000;pointer-events:none}html.hero-pending footer{visibility:hidden}',
+          }}
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              '(function(){try{if(location.pathname!=="/")return;var d=document.documentElement;d.classList.add("hero-pending");history.scrollRestoration="manual";window.scrollTo(0,0);setTimeout(function(){d.classList.remove("hero-pending")},3000)}catch(e){}})();',
+          }}
+        />
         <HeadContent />
       </head>
       <body>
