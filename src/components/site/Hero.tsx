@@ -29,7 +29,7 @@ function trackSvg(lanes: number, half: number, sw: number, cls: string) {
         </linearGradient>
       </defs>
       <g stroke={`url(#sacLf${cls})`} strokeWidth={sw}>{l}</g>
-      <line x1={f2(800 - half * t)} y1={sy} x2={f2(800 + half * t)} y2={sy} stroke="#fff" strokeOpacity=".16" strokeWidth={sw * 1.6} />
+      <line x1={f2(800 - half * t)} y1={sy} x2={f2(800 + half * t)} y2={sy} stroke="#fff" strokeOpacity=".09" strokeWidth={sw * 1.2} />
     </svg>
   );
 }
