@@ -44,6 +44,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
+    document.documentElement.classList.remove("hero-pending");
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 

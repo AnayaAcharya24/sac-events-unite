@@ -87,6 +87,11 @@ export function Hero() {
 
   useEffect(() => {
     if (!introPlayed) window.scrollTo(0, 0);
+    // release the pre-hydration cover once the curtain has painted its first frame
+    let r2 = 0;
+    const r1 = requestAnimationFrame(() => {
+      r2 = requestAnimationFrame(() => document.documentElement.classList.remove("hero-pending"));
+    });
     // fallback; the CSS animation started on first paint and ends at ~1.75s
     const t = window.setTimeout(endCurtain, 2100);
     // preload the other two figures
