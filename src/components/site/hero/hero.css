@@ -106,3 +106,15 @@
 /* Touch targets */
 @media(pointer:coarse){.sh-tabs button{min-height:44px;min-width:44px}.sh-cta{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.sh-stage{animation:none}.sh-cur,.sh-sp{display:none}.sh-hero .fig,.sh-hero .fl1,.sh-hero .bm,.sh-hero .mdl,.sh-hero .sh{animation:none}}
+/* Slide 1: full-width running track backdrop */
+.sh-hero .tk-surf{position:absolute;left:0;right:0;top:42%;bottom:0;background:linear-gradient(to bottom,#7a2c18 0%,#a8442a 35%,#c25a3a 100%)}
+.sh-hero .tk-hz{position:absolute;left:0;right:0;top:calc(42% - 2.5%);height:5%;background:linear-gradient(to bottom,transparent,rgba(255,200,120,.38) 50%,transparent)}
+.sh-hero .tk-fade{position:absolute;inset:0;background:linear-gradient(to top,rgba(20,6,3,.7),transparent 22%),linear-gradient(to right,rgba(25,8,4,.42),transparent 42%)}
+.sh-hero .tk-m{display:none}
+.sh-hero .gl-weak{opacity:.4}
+.sh-hero .veil{transition:opacity .5s ease}
+.sh-hero .veil-lite{opacity:.6}
+@media(max-width:700px),(max-aspect-ratio:1/1){
+  .sh-hero .tk-d{display:none}.sh-hero .tk-m{display:block}
+  .sh-hero .tk-fade{background:linear-gradient(to top,rgba(20,6,3,.75),transparent 40%)}
+}

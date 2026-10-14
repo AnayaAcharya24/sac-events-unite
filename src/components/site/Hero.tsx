@@ -10,27 +10,37 @@ const E3 = (t: number) => 1 - Math.pow(1 - t, 3);
 const SS = (t: number) => t * t * (3 - 2 * t);
 const f2 = (n: number) => n.toFixed(1);
 
-function trackLines() {
+// Slide 1 backdrop: full-width clay running track in perspective (vanishing point 50% / 42%).
+const HZ = 378;
+function trackSvg(lanes: number, half: number, sw: number, cls: string) {
   const l: ReactNode[] = [];
-  for (let bx = -1200; bx <= 2800; bx += 400) l.push(<line key={bx} x1="800" y1="330" x2={f2(800 + (bx - 800) * (670 / 570))} y2="1000" />);
-  const b: ReactNode[] = [];
-  for (let k = 1; k <= 7; k++) {
-    const y = 330 + 600 * Math.pow(k / 7, 2);
-    b.push(<line key={k} x1="-200" y1={f2(y)} x2="1800" y2={f2(y)} />);
+  for (let k = 0; k <= lanes; k++) {
+    const bx = 800 - half + (2 * half * k) / lanes;
+    l.push(<line key={k} x1="800" y1={HZ} x2={f2(bx)} y2="900" />);
   }
+  const sy = 560, t = (sy - HZ) / (900 - HZ);
+  return (
+    <svg className={cls} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id={`sacLf${cls}`} gradientUnits="userSpaceOnUse" x1="0" y1={HZ} x2="0" y2="900">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset=".35" stopColor="#fff" stopOpacity=".22" />
+          <stop offset="1" stopColor="#fff" stopOpacity=".32" />
+        </linearGradient>
+      </defs>
+      <g stroke={`url(#sacLf${cls})`} strokeWidth={sw}>{l}</g>
+      <line x1={f2(800 - half * t)} y1={sy} x2={f2(800 + half * t)} y2={sy} stroke="#fff" strokeOpacity=".09" strokeWidth={sw * 1.2} />
+    </svg>
+  );
+}
+function trackLines() {
   return (
     <>
-      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="sacHeroLf" gradientUnits="userSpaceOnUse" x1="0" y1="330" x2="0" y2="900">
-            <stop offset="0" stopColor="#fff" stopOpacity="0" />
-            <stop offset="1" stopColor="#fff" stopOpacity=".44" />
-          </linearGradient>
-        </defs>
-        <g stroke="url(#sacHeroLf)" strokeWidth="3">{l}</g>
-        <g stroke="url(#sacHeroLf)" strokeWidth="2">{b}</g>
-      </svg>
-      <div className="fl1" />
+      <div className="tk-surf" />
+      {trackSvg(8, 2600, 2.5, "tk-d")}
+      {trackSvg(5, 1500, 4.5, "tk-m")}
+      <div className="tk-hz" />
+      <div className="tk-fade" />
     </>
   );
 }
@@ -332,7 +342,7 @@ export function Hero() {
           <h1 className="sh-sr">{s.a + s.e}</h1>
           <div className="sh-stage">
             {SL.map((sl, i) => (
-              <div key={`bg${i}`} ref={set(i, "bg")} aria-hidden className="bg" style={{ ...hid(i), ["--rm" as string]: sl.rm[0], ["--rm2" as string]: sl.rm[1], background: `radial-gradient(90% 95% at 50% 55%,${sl.bg})` }} />
+              <div key={`bg${i}`} ref={set(i, "bg")} aria-hidden className="bg" style={{ ...hid(i), ["--rm" as string]: sl.rm[0], ["--rm2" as string]: sl.rm[1], background: i === 0 ? "linear-gradient(to bottom,#3d1408 0%,#6a240e 30%,#a8462a 42%,#8a3a22 100%)" : `radial-gradient(90% 95% at 50% 55%,${sl.bg})` }} />
             ))}
             {SL.map((sl, i) => (
               <div key={`c${i}`} style={{ display: "contents" }}>
@@ -340,12 +350,12 @@ export function Hero() {
                 <div ref={set(i, "w")} aria-hidden className="w" style={{ ...hid(i), ["--z" as string]: sl.z }}>{sl.w}</div>
                 <div ref={set(i, "sh")} aria-hidden className="sh" style={{ ...hid(i), ["--fy" as string]: sl.fy }} />
                 <div ref={set(i, "fig")} className="fig" style={hid(i)}>
-                  <div ref={set(i, "gl")} aria-hidden className="gl" style={{ ["--g" as string]: sl.g }} />
+                  <div ref={set(i, "gl")} aria-hidden className={i === 0 ? "gl gl-weak" : "gl"} style={{ ["--g" as string]: sl.g }} />
                   <img ref={set(i, "f")} className="f" src={sl.img} alt={i === active ? sl.alt : ""} aria-hidden={i !== active} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async" />
                 </div>
               </div>
             ))}
-            <div className="veil" aria-hidden />
+            <div className={active === 0 ? "veil veil-lite" : "veil"} aria-hidden />
             {SL.map((sl, i) => (
               <div key={`t${i}`} style={{ display: "contents" }}>
                 <div ref={set(i, "tl")} className="tl" aria-hidden style={{ ...hid(i), ["--ac" as string]: sl.ac }}>
