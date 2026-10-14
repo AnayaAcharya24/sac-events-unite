@@ -350,12 +350,12 @@ export function Hero() {
                 <div ref={set(i, "w")} aria-hidden className="w" style={{ ...hid(i), ["--z" as string]: sl.z }}>{sl.w}</div>
                 <div ref={set(i, "sh")} aria-hidden className="sh" style={{ ...hid(i), ["--fy" as string]: sl.fy }} />
                 <div ref={set(i, "fig")} className="fig" style={hid(i)}>
-                  <div ref={set(i, "gl")} aria-hidden className="gl" style={{ ["--g" as string]: sl.g }} />
+                  <div ref={set(i, "gl")} aria-hidden className={i === 0 ? "gl gl-weak" : "gl"} style={{ ["--g" as string]: sl.g }} />
                   <img ref={set(i, "f")} className="f" src={sl.img} alt={i === active ? sl.alt : ""} aria-hidden={i !== active} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async" />
                 </div>
               </div>
             ))}
-            <div className="veil" aria-hidden />
+            <div className={active === 0 ? "veil veil-lite" : "veil"} aria-hidden />
             {SL.map((sl, i) => (
               <div key={`t${i}`} style={{ display: "contents" }}>
                 <div ref={set(i, "tl")} className="tl" aria-hidden style={{ ...hid(i), ["--ac" as string]: sl.ac }}>
