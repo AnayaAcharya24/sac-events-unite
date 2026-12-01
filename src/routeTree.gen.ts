@@ -15,7 +15,6 @@ import { Route as AthletesRouteImport } from './routes/athletes'
 import { Route as CommunityProfileRouteImport } from './routes/community-profile'
 import { Route as CultureRouteImport } from './routes/culture'
 import { Route as EventsRouteImport } from './routes/events'
-import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as FestivalsRouteImport } from './routes/festivals'
 import { Route as GamingRouteImport } from './routes/gaming'
 import { Route as ListEventRouteImport } from './routes/list-event'
@@ -57,11 +56,6 @@ const CultureRoute = CultureRouteImport.update({
 const EventsRoute = EventsRouteImport.update({
   id: '/events',
   path: '/events',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExploreRoute = ExploreRouteImport.update({
-  id: '/explore',
-  path: '/explore',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FestivalsRoute = FestivalsRouteImport.update({
@@ -132,7 +126,6 @@ export interface FileRoutesByFullPath {
   '/community-profile': typeof CommunityProfileRoute
   '/culture': typeof CultureRoute
   '/events': typeof EventsRoute
-  '/explore': typeof ExploreRoute
   '/festivals': typeof FestivalsRoute
   '/gaming': typeof GamingRoute
   '/list-event': typeof ListEventRoute
@@ -153,7 +146,6 @@ export interface FileRoutesByTo {
   '/community-profile': typeof CommunityProfileRoute
   '/culture': typeof CultureRoute
   '/events': typeof EventsRoute
-  '/explore': typeof ExploreRoute
   '/festivals': typeof FestivalsRoute
   '/gaming': typeof GamingRoute
   '/list-event': typeof ListEventRoute
@@ -175,7 +167,6 @@ export interface FileRoutesById {
   '/community-profile': typeof CommunityProfileRoute
   '/culture': typeof CultureRoute
   '/events': typeof EventsRoute
-  '/explore': typeof ExploreRoute
   '/festivals': typeof FestivalsRoute
   '/gaming': typeof GamingRoute
   '/list-event': typeof ListEventRoute
@@ -198,7 +189,6 @@ export interface FileRouteTypes {
     | '/community-profile'
     | '/culture'
     | '/events'
-    | '/explore'
     | '/festivals'
     | '/gaming'
     | '/list-event'
@@ -219,7 +209,6 @@ export interface FileRouteTypes {
     | '/community-profile'
     | '/culture'
     | '/events'
-    | '/explore'
     | '/festivals'
     | '/gaming'
     | '/list-event'
@@ -240,7 +229,6 @@ export interface FileRouteTypes {
     | '/community-profile'
     | '/culture'
     | '/events'
-    | '/explore'
     | '/festivals'
     | '/gaming'
     | '/list-event'
@@ -262,7 +250,6 @@ export interface RootRouteChildren {
   CommunityProfileRoute: typeof CommunityProfileRoute
   CultureRoute: typeof CultureRoute
   EventsRoute: typeof EventsRoute
-  ExploreRoute: typeof ExploreRoute
   FestivalsRoute: typeof FestivalsRoute
   GamingRoute: typeof GamingRoute
   ListEventRoute: typeof ListEventRoute
@@ -319,13 +306,6 @@ declare module '@tanstack/react-router' {
       path: '/events'
       fullPath: '/events'
       preLoaderRoute: typeof EventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/explore': {
-      id: '/explore'
-      path: '/explore'
-      fullPath: '/explore'
-      preLoaderRoute: typeof ExploreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/festivals': {
@@ -422,7 +402,6 @@ const rootRouteChildren: RootRouteChildren = {
   CommunityProfileRoute: CommunityProfileRoute,
   CultureRoute: CultureRoute,
   EventsRoute: EventsRoute,
-  ExploreRoute: ExploreRoute,
   FestivalsRoute: FestivalsRoute,
   GamingRoute: GamingRoute,
   ListEventRoute: ListEventRoute,

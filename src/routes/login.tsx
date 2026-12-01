@@ -24,7 +24,6 @@ function Tickets() {
   const [tab, setTab] = useState<Tab>("All");
   const saved = useSaved();
   const savedEvents = events.filter((e) => saved.includes(e.slug) || saved.includes(`event:${e.slug}`));
-  const savedPosts = saved.filter((s) => s.startsWith("explore:")).length;
   const list = tab === "Purchased" ? [] : savedEvents;
   return (
     <section id="tickets" className="mt-6 w-full max-w-md bg-background p-6 text-foreground">
@@ -53,11 +52,6 @@ function Tickets() {
         {list.length === 0 && (
           <li className="text-sm text-muted-foreground">
             {tab === "Purchased" ? "No purchased tickets yet." : "Nothing saved yet."}
-          </li>
-        )}
-        {tab !== "Purchased" && savedPosts > 0 && (
-          <li className="text-xs text-muted-foreground">
-            Plus {savedPosts} saved post{savedPosts > 1 ? "s" : ""} from <Link to="/explore" className="text-primary">Explore</Link>.
           </li>
         )}
       </ul>

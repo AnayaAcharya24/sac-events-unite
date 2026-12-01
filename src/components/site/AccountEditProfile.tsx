@@ -104,7 +104,7 @@ export function AccountEditProfile() {
           <button type="button" onClick={() => { setPhotoDraft(undefined); setOpen(false); }} className="h-9 rounded-lg border border-ink-border text-[13px] font-bold uppercase tracking-[0.14em] hover:opacity-80">Cancel</button>
           <button type="submit" className="h-9 rounded-lg bg-primary text-[13px] font-bold uppercase tracking-[0.14em] text-primary-foreground">Save</button>
         </div>
-        <p className="mt-2 text-center text-[12px] text-ink-muted">Changes are saved on this device and shown on your mobile profile.</p>
+        <p className="mt-2 text-center text-[12px] text-ink-muted">Changes are saved on this device.</p>
       </form>
     </ResponsiveOverlay>
   );

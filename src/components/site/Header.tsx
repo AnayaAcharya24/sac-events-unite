@@ -14,7 +14,7 @@ const nav = [
   { label: "Community", to: "/athletes" },
 ] as const;
 
-// Hamburger menu: Account opens My Profile (the personal account page); Explore is reached via the Y avatar.
+// Hamburger menu: Account opens My Profile (the personal account page).
 const desktopNav = [...nav, { label: "Account", to: "/my-sac" }] as const;
 
 // Mobile-only menu rows (icon tile + title + subtitle). Order matches desktopNav + About.
@@ -29,20 +29,10 @@ const mobileNav = [
   { label: "About", to: "/about", sub: "Who we are", Icon: Info },
 ] as const;
 
-// Same colour the Explore avatar derives for "you", kept local so the header does not pull in Explore code.
-
-// Y-avatar hint: show in at most this many browser sessions, and never once Explore has been opened.
-const HINT_MAX_SESSIONS = 6;
-const HINT_STORAGE_KEY = "sac-pics-hint-v2";
-const HINT_SESSION_KEY = "sac-pics-hint-session";
-// Remount guard and storage-blocked fallback: the hint shows at most once per page load.
-let hintShownThisLoad = false;
-
 export function Header() {
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const onHero = pathname === "/";
-  const onExplore = pathname === "/explore";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -65,43 +55,6 @@ export function Header() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
-
-  // Launch hint on the Y avatar. Read storage after mount to avoid hydration mismatch.
-  const [hint, setHint] = useState<"hidden" | "shown" | "closing">("hidden");
-  useEffect(() => {
-    // Testing link: ?showHint=1 forces the hint on without touching the stored counts.
-    let forced = false;
-    try { forced = new URLSearchParams(window.location.search).get("showHint") === "1"; } catch { /* ignore */ }
-    if (forced) { setHint("shown"); return; }
-    if (hintShownThisLoad) return; // remount guard + storage-blocked fallback: at most once per page load
-    let state = { shown: 0, exploreOpened: false };
-    try {
-      const raw = window.localStorage.getItem(HINT_STORAGE_KEY);
-      if (raw) state = { ...state, ...JSON.parse(raw) };
-    } catch { /* ignore */ }
-    let shownThisSession = false;
-    try { shownThisSession = window.sessionStorage.getItem(HINT_SESSION_KEY) !== null; } catch { /* ignore */ }
-    if (shownThisSession || state.shown >= HINT_MAX_SESSIONS || state.exploreOpened) return;
-    // Counts as one session the moment it appears, even if no button is pressed.
-    hintShownThisLoad = true;
-    try { window.sessionStorage.setItem(HINT_SESSION_KEY, "1"); } catch { /* ignore */ }
-    try { window.localStorage.setItem(HINT_STORAGE_KEY, JSON.stringify({ ...state, shown: state.shown + 1 })); } catch { /* ignore */ }
-    setHint("shown");
-  }, []);
-  // First visit to Explore (any route in) permanently retires the hint, hiding it immediately if visible.
-  useEffect(() => {
-    if (!onExplore) return;
-    try {
-      const raw = window.localStorage.getItem(HINT_STORAGE_KEY);
-      const state = raw ? { shown: 0, exploreOpened: false, ...JSON.parse(raw) } : { shown: 0, exploreOpened: false };
-      window.localStorage.setItem(HINT_STORAGE_KEY, JSON.stringify({ ...state, exploreOpened: true }));
-    } catch { /* ignore */ }
-    setHint("hidden");
-  }, [onExplore]);
-  const dismissHint = () => {
-    setHint("closing");
-    window.setTimeout(() => setHint("hidden"), 150);
-  };
 
   const solid = scrolled || !onHero;
 
@@ -133,8 +86,7 @@ export function Header() {
             SAC <span className="text-primary">COMMUNITY</span>
           </Link>
           <div className="ml-auto flex items-center gap-3">
-            {/* On Explore (tablet and up) search lives in the Explore rail instead. */}
-            <div className={onExplore ? "contents md:hidden" : "contents"}>
+            <div className="contents">
               <SearchBar />
             </div>
             <button aria-label="Location" className="hidden h-10 md:flex items-center gap-1.5 px-2 text-[13px] font-semibold opacity-85 hover:opacity-100">
@@ -149,49 +101,13 @@ export function Header() {
               );
               const shell = kind === "mobile"
                 ? "grid h-11 w-11 shrink-0 place-items-center md:hidden"
-                : onExplore
-                  ? "hidden"
-                  : "hidden h-10 w-10 shrink-0 place-items-center md:grid";
-              // Already on Explore: same avatar, no link, so a click cannot re-navigate or reload it.
-              if (onExplore) {
-                return (
-                  <span key={kind} aria-label="Explore" aria-current="page" className={shell}>
-                    {avatar}
-                  </span>
-                );
-              }
+                : "hidden h-10 w-10 shrink-0 place-items-center md:grid";
               const wrap = kind === "mobile" ? "relative shrink-0 md:hidden" : "relative hidden shrink-0 md:block";
               return (
                 <span key={kind} className={wrap}>
-                  <Link to="/explore" aria-label="Explore" className="grid h-11 w-11 place-items-center md:h-10 md:w-10">
+                  <Link to="/u/$handle" params={{ handle: "you" }} aria-label="Profile" className="grid h-11 w-11 place-items-center md:h-10 md:w-10">
                     {avatar}
                   </Link>
-                  {hint !== "hidden" && (
-                    <>
-                      <span aria-hidden className={cn("pointer-events-none absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-background transition-opacity duration-150 motion-reduce:transition-none", hint === "closing" && "opacity-0")} />
-                      <div
-                        role="note"
-                        className={cn(
-                          "absolute right-0 top-full z-[60] mt-2 w-[min(196px,calc(100vw-24px))] rounded-[10px] border border-ink-border bg-ink px-2.5 py-2 text-left text-ink-foreground shadow-[0_10px_28px_-10px_oklch(0_0_0/0.6)] transition-opacity duration-150 motion-reduce:transition-none",
-                          hint === "closing" && "opacity-0",
-                        )}
-                      >
-                        <span aria-hidden className="absolute -top-[6px] right-[15px] h-2.5 w-2.5 rotate-45 border-l border-t border-ink-border bg-ink" />
-                        <p className="text-[13px] font-medium leading-tight">Your pics feed lives here</p>
-                        <div className="mt-1 flex items-center justify-between gap-x-1.5 whitespace-nowrap max-[359px]:whitespace-normal max-[359px]:flex-col max-[359px]:items-start">
-                          <span className="text-[12px] leading-tight text-ink-muted">Reels and pics, all India</span>
-                          <button
-                            type="button"
-                            aria-label="Got it"
-                            onClick={dismissHint}
-                            className="relative shrink-0 rounded-sm text-[12px] font-bold uppercase leading-tight tracking-[0.04em] text-primary before:absolute before:-inset-x-2 before:-inset-y-3.5 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
-                          >
-                            Got it
-                          </button>
-                        </div>
-                      </div>
-                    </>
-                  )}
                 </span>
               );
             })}
